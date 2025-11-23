@@ -1,0 +1,43 @@
+-- 1. Tạo bảng Sales
+create table lt5.sales(
+    sale_id serial primary key,
+    customer_id int,
+    amount numeric(10,2),
+    sale_date date
+);
+
+-- 2. Thêm dữ liệu mẫu
+insert into lt5.sales(customer_id, amount, sale_date) values
+(1, 500, '2025-11-01'),
+(1, 600, '2025-11-02'),
+(2, 200, '2025-11-03'),
+(2, 900, '2025-11-04'),
+(3, 1500, '2025-11-05');
+
+-- 3. Tạo Procedure tính tổng doanh thu trong khoảng thời gian
+create or replace procedure lt5.calculate_total_sales(
+    start_date date,
+    end_date date,
+    OUT total numeric
+)
+language plpgsql
+as $$
+begin
+    select sum(amount)
+    into total
+    from sales
+    where sale_date between start_date and end_date;
+end;
+$$;
+
+-- 4. Gọi Procedure với khoảng thời gian mẫu
+call lt5.calculate_total_sales('2025-11-01', '2025-11-03', total => 0);
+
+-- 5. Cách hiển thị kết quả: dùng DO block hoặc biến
+do $$
+declare
+    t numeric;
+begin
+    call lt5.calculate_total_sales('2025-11-01', '2025-11-03', t);
+    raise notice 'Total sales from 2025-11-01 to 2025-11-03 = %', t;
+end $$;

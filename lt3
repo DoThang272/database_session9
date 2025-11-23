@@ -1,0 +1,31 @@
+-- 1. Tạo bảng Products
+create table lt3.products(
+    product_id serial primary key,
+    category_id int,
+    price numeric(10,2),
+    stock_quantity int
+);
+
+-- 2. Thêm dữ liệu mẫu
+insert into products(category_id, price, stock_quantity) values
+(1, 100, 10),
+(1, 150, 5),
+(2, 200, 8),
+(1, 120, 20),
+(2, 180, 15),
+(3, 90, 12);
+
+-- 3. Tạo B-Tree index trên category_id (Clustered Index)
+create index idx_products_category on products(category_id);
+
+-- 4. Sắp xếp vật lý bảng theo index (CLUSTER)
+cluster products using idx_products_category;
+
+-- 5. Tạo Non-clustered Index trên price
+create index idx_products_price on products(price);
+
+-- 6. Truy vấn tìm kiếm sản phẩm theo category_id và sắp xếp theo price
+explain analyze
+select * from products
+where category_id = 1
+order by price;

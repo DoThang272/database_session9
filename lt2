@@ -1,0 +1,21 @@
+-- Tạo bảng Users
+create table lt2.users(
+    user_id serial primary key,
+    email varchar(100),
+    username varchar(100)
+);
+
+-- Thêm dữ liệu mẫu
+insert into users(email, username) values
+('example@example.com', 'user1'),
+('test@gmail.com', 'user2'),
+('hello@yahoo.com', 'user3');
+
+-- Tạo Hash Index trên cột email
+create index idx_users_email_hash
+on users using hash(email);
+
+-- Truy vấn cần tối ưu
+explain analyze
+select * from users
+where email = 'example@example.com';
